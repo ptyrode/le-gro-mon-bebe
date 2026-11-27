@@ -36,7 +36,7 @@ Dans les JSON, toute phrase **commence par une majuscule et se termine par un po
 
 ## Textes de l'interface
 
-Aucune chaîne visible ne doit être écrite en dur dans un composant : tout passe par **`public/locales/fr/translations.json`** via `useTranslations` (client) ou `getTranslations` (serveur, pour `layout.tsx` et `manifest.ts`).
+Aucune chaîne visible ne doit être écrite en dur dans un composant : tout passe par **`public/locales/fr/translations.json`** via `useTranslations` (client) ou `getTranslations` (serveur, pour `layout.tsx`, `manifest.ts` et le `generateMetadata` des `page.tsx`).
 
 **Une seule déclaration par composant, sans namespace**, et la clé complète à l'appel :
 

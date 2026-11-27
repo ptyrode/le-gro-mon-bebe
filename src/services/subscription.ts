@@ -1,5 +1,5 @@
 import { PUSH_ENDPOINTS_KEY } from '@/constants/push';
-import { Redis } from '@upstash/redis';
+import { getRedisClient } from '@/services/redis';
 
 function getWeekdayKey(weekday: number): string {
     return `push:weekday:${weekday}`;
@@ -28,16 +28,6 @@ function parseSubscription(value: unknown): StoredSubscription | null {
         return null;
     }
     return { endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth } };
-}
-
-let client: Redis | null = null;
-
-function getRedisClient(): Redis {
-    client ??= new Redis({
-        url: process.env.KV_REST_API_URL ?? '',
-        token: process.env.KV_REST_API_TOKEN ?? '',
-    });
-    return client;
 }
 
 async function getStoredWeekdays(endpoint: string): Promise<number[]> {

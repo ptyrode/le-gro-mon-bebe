@@ -4,6 +4,7 @@ import {
     PUSH_STATE_KEY,
     PUSH_STORE_NAME,
 } from '@/constants/push';
+import { ROUTE_API_PUSH } from '@/constants/routes';
 
 function isPushSupported(): boolean {
     return (
@@ -82,7 +83,7 @@ async function enablePush(state: PushLocalState): Promise<boolean> {
                 applicationServerKey: getApplicationServerKey(),
             }));
         await writePushState(state);
-        const response = await fetch('/api/push', {
+        const response = await fetch(ROUTE_API_PUSH, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -107,7 +108,7 @@ async function disablePush(): Promise<void> {
     try {
         const subscription = await getCurrentSubscription();
         if (subscription) {
-            await fetch('/api/push', {
+            await fetch(ROUTE_API_PUSH, {
                 method: 'DELETE',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ endpoint: subscription.endpoint }),

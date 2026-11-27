@@ -12,7 +12,10 @@ import { getTranslations } from 'next-intl/server';
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations();
     return {
-        title: t('base.name'),
+        title: {
+            template: `%s | ${t('base.name')}`,
+            default: t('base.name'),
+        },
         description: t('base.description'),
         applicationName: t('base.name'),
         appleWebApp: {

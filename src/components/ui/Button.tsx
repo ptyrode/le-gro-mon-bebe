@@ -42,7 +42,7 @@ export default function Button({
     ...props
 }: ButtonProps) {
     const classes = cn(
-        'inline-flex items-center justify-center gap-2 rounded-xl font-bold transition hover:brightness-95',
+        'inline-flex items-center justify-center gap-2 rounded-xl font-bold transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60',
         SIZES[size],
         VARIANTS[variant],
         className

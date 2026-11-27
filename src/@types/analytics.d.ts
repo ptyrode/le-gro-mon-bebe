@@ -9,4 +9,9 @@ type AnalyticsEvent =
       }
     | { event: 'pwa_install'; outcome: 'accepted' | 'dismissed' }
     | { event: 'notifications_toggle'; enabled: boolean; permission: string }
-    | { event: 'support_click' };
+    | { event: 'support_click' }
+    | {
+          event: 'feedback_submit';
+          outcome: 'sent' | 'failed' | 'rateLimited';
+          with_email: boolean;
+      };

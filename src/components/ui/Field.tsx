@@ -1,12 +1,26 @@
 import Text from '@/components/ui/Text';
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import { cn } from '@/utils/cn';
+import type {
+    InputHTMLAttributes,
+    ReactNode,
+    TextareaHTMLAttributes,
+} from 'react';
 
-interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
+interface FieldOwnProps {
     id: string;
     label: string;
     hint?: ReactNode;
     error?: string | null;
 }
+
+type FieldProps = FieldOwnProps &
+    (
+        | ({ multiline?: false } & InputHTMLAttributes<HTMLInputElement>)
+        | ({ multiline: true } & TextareaHTMLAttributes<HTMLTextAreaElement>)
+    );
+
+const CONTROL_CLASSES =
+    'border-peach text-chocolate focus:border-coral placeholder:text-taupe/60 aria-invalid:border-raspberry w-full rounded-xl border-2 bg-white px-4 py-3 outline-none';
 
 export default function Field({
     id,
@@ -14,10 +28,16 @@ export default function Field({
     hint,
     error,
     className,
+    multiline,
     ...props
 }: FieldProps) {
     const messageId = `${id}-message`;
     const message = error || hint;
+    const controlProps = {
+        id,
+        'aria-invalid': error ? true : undefined,
+        'aria-describedby': message ? messageId : undefined,
+    };
 
     return (
         <div className={className}>
@@ -29,13 +49,19 @@ export default function Field({
             >
                 {label}
             </Text>
-            <input
-                id={id}
-                aria-invalid={error ? true : undefined}
-                aria-describedby={message ? messageId : undefined}
-                className="border-peach text-chocolate focus:border-coral placeholder:text-taupe/60 aria-invalid:border-raspberry w-full rounded-xl border-2 bg-white px-4 py-3 outline-none"
-                {...props}
-            />
+            {multiline ? (
+                <textarea
+                    {...controlProps}
+                    className={cn(CONTROL_CLASSES, 'resize-none')}
+                    {...(props as TextareaHTMLAttributes<HTMLTextAreaElement>)}
+                />
+            ) : (
+                <input
+                    {...controlProps}
+                    className={CONTROL_CLASSES}
+                    {...(props as InputHTMLAttributes<HTMLInputElement>)}
+                />
+            )}
             {message && (
                 <Text
                     id={messageId}

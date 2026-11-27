@@ -6,7 +6,7 @@ Appli web **PWA mobile-first** qui suit la croissance du fœtus semaine après s
 
 > Projet perso, privé (pour les proches), ton décalé assumé. Pas de compte : les données de grossesse vivent dans le navigateur. Le seul backend sert aux notifications push, et il ne reçoit jamais la date de grossesse.
 
-**L'appli** — [Écrans](#écrans) · [Calcul de la semaine](#calcul-de-la-semaine) · [Données sur le téléphone](#données-sur-le-téléphone) · [Notifications](#notifications) · [PWA](#pwa) · [Décisions](#décisions)
+**L'appli** — [Écrans](#écrans) · [Calcul de la semaine](#calcul-de-la-semaine) · [Données sur le téléphone](#données-sur-le-téléphone) · [Notifications](#notifications) · [Retours](#retours) · [PWA](#pwa) · [Décisions](#décisions)
 
 **Le code** — [Stack](#stack) · [Démarrer](#démarrer) · [Scripts](#scripts) · [Structure](#structure) · [Données de comparaison](#données-de-comparaison) · [Images](#images) · [Icônes](#icônes) · [Déploiement](#déploiement)
 
@@ -34,7 +34,7 @@ Quatre routes, avec des chemins en anglais comme les clés du code : on ne les t
 
 **Timeline** : les semaines **déjà atteintes** uniquement, pour garder la surprise d'une semaine sur l'autre. Pas de `funText`, pour que la liste reste dense.
 
-**Réglages** : gérer les grossesses (choisir celle à modifier, terminer, rouvrir, supprimer, ajouter), puis, pour la grossesse choisie, modifier le petit nom, la DDR, changer de catégorie, activer ou couper les notifications, proposer une idée (lien `mailto:`, constante `FEEDBACK_EMAIL` dans `src/constants/links.ts`), soutenir le projet (Buy me a coffee), réinitialiser l'appli.
+**Réglages** : gérer les grossesses (choisir celle à modifier, terminer, rouvrir, supprimer, ajouter), puis, pour la grossesse choisie, modifier le petit nom, la DDR, changer de catégorie, activer ou couper les notifications, proposer une idée (voir [Retours](#retours)), soutenir le projet (Buy me a coffee), réinitialiser l'appli.
 
 ## Calcul de la semaine
 
@@ -111,6 +111,15 @@ Pour tester un autre jour, avec N de 0 (dimanche) à 6 (samedi) :
 curl -H "Authorization: Bearer $CRON_SECRET" "https://le-gro-mon-bebe.vercel.app/api/push/cron?weekday=N"
 ```
 
+## Retours
+
+Le formulaire « Une idée de comparaison ? » des réglages envoie un message et, au choix, une adresse pour répondre. `/api/feedback` le transmet par mail via **Resend** à `FEEDBACK_EMAIL` (`src/constants/feedback.ts`). L'adresse saisie devient le `reply_to` : répondre au mail lui écrit directement.
+
+- **Compte Resend direct**, pas l'intégration de la marketplace Vercel : celle-ci exige un domaine d'envoi vérifié, et `vercel.app` n'en est pas un. Sans domaine, Resend envoie depuis `onboarding@resend.dev` et **uniquement à l'adresse du compte**, ce qui suffit ici. Changer `FEEDBACK_EMAIL` demande donc de changer aussi le compte, ou d'ajouter un domaine.
+- Rien d'autre que le message et l'adresse ne part : ni la DDR, ni la semaine.
+- **Anti-robots** : un champ caché (`website`) qu'un humain laisse vide, et une limite de 5 envois par heure et par adresse IP, comptés dans Redis sous un hash de l'IP qui expire au bout d'une heure. Sans Redis (en local, ou s'il tombe), la limite saute et le message part quand même.
+- La validation (`src/utils/feedback.ts`) est partagée entre le formulaire et l'API ; ses erreurs sont des clés, traduites par l'interface.
+
 ## PWA
 
 - `app/manifest.ts` : nom, icônes, couleurs, `display: standalone`. Nom court sous l'icône Android : « Lé gro bébé ».
@@ -140,6 +149,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" "https://le-gro-mon-bebe.vercel.app
 | UI            | React 19 + Tailwind CSS 4                                     |
 | Stockage      | `localStorage` et IndexedDB ; Upstash Redis pour le push      |
 | Notifications | Web Push (VAPID) + cron Vercel                                |
+| E-mails       | Resend, pour le formulaire de retours                         |
 | Textes        | next-intl, sans routing i18n (`public/locales/fr/`)           |
 | PWA           | `app/manifest.ts` + service worker maison (`public/sw.js`)    |
 | Hébergement   | Vercel                                                        |
@@ -200,13 +210,13 @@ src/
 │   ├── pages/    # un dossier par route, nommé comme elle : HomePage, TimelinePage, SettingsPage, NewPregnancyPage, StyleguidePage
 │   └── ui/       # composants de base : Text, Card, SelectableCard, Button, Pill, Badge, Field, Switch
 ├── @types/       # types ambiants (*.d.ts), utilisés sans import
-├── constants/    # valeurs fixes, un fichier par sujet : routes, weeks, data, date, storage, push, install, links, analytics, icons
+├── constants/    # valeurs fixes, un fichier par sujet : routes, weeks, data, date, storage, push, install, links, analytics, feedback, icons
 ├── contexts/     # RootProvider (next-intl, synchronisation des notifications)
 ├── data/         # fetalGrowth.json, weightJokes.json, categories/*.json
 ├── hooks/        # usePregnancy (useSyncExternalStore sur le localStorage), usePregnancyLabel
 ├── i18n/         # configuration next-intl (locale unique)
-├── services/     # ce qui parle à l'extérieur : subscription.ts (abonnements push dans Redis, côté serveur), push.ts (abonnement du téléphone)
-├── utils/        # un fichier par thème : date, growth, pregnancy, storage, browser, installPrompt, track, cn
+├── services/     # ce qui parle à l'extérieur : subscription.ts (abonnements push dans Redis, côté serveur), push.ts (abonnement du téléphone), feedback.ts (envoi des retours), redis.ts (client partagé)
+├── utils/        # un fichier par thème : date, growth, pregnancy, storage, browser, installPrompt, track, feedback, cn
 └── fonts.ts      # police (next/font)
 
 public/           # servi tel quel : icônes, service worker, locales/, images/
@@ -261,20 +271,44 @@ Règle de dessin : bébé est **assis, vu de face**, et porte le sujet comme un 
 - `apple-icon.png` est le seul carré plein : iOS applique son propre masque et remplirait des coins transparents en noir.
 - `public/badge-96.png` est la petite icône des notifications dans la barre d'état d'Android (option `badge` de `showNotification`, dans `public/sw.js`). Android n'en garde que la transparence et la recolore lui-même : une image opaque y devient un carré blanc. C'est donc le biberon seul, en blanc sur fond transparent, découpé dans `icon-512.png`.
 
+## Analytics
+
+Le code ne parle qu'à GTM : `track()` (`src/utils/track.ts`) pousse un événement dans le `dataLayer`, typé par `AnalyticsEvent` (`src/@types/analytics.d.ts`). C'est le conteneur `GTM-586X3SW9` qui le relaie à GA4 (`G-FMWW53NWHS`).
+
+| Événement              | Paramètres                 | Déclenché par                     |
+| ---------------------- | -------------------------- | --------------------------------- |
+| `view_change`          | `view`                     | un onglet de la barre du bas      |
+| `category_change`      | `category`, `source`       | une pastille de catégorie         |
+| `wikipedia_click`      | `category`, `week`, `item` | le nom de l'item sur l'accueil    |
+| `pwa_install`          | `outcome`                  | la bannière d'installation        |
+| `notifications_toggle` | `enabled`, `permission`    | l'interrupteur des notifications  |
+| `support_click`        | aucun                      | le bouton de soutien des réglages |
+| `feedback_submit`      | `outcome`, `with_email`    | l'envoi du formulaire de retours  |
+
+Dans GTM, chaque événement a son déclencheur « Événement personnalisé » (`Événement - <nom>`) et sa balise GA4 (`GA4 - <nom>`), chaque paramètre sa variable de couche de données (`DLV - <paramètre>`). Les paramètres sont déclarés comme dimensions personnalisées dans GA4, faute de quoi ils n'apparaîtraient pas dans les rapports.
+
+- **Ajouter un événement** : l'ajouter au type `AnalyticsEvent`, puis créer dans GTM déclencheur, balise et variables, et dans GA4 la dimension de chaque nouveau paramètre.
+- `wikipedia_click` envoie la semaine de grossesse : croisée avec la date du clic, elle situe la DDR à une semaine près. Écart assumé à la règle des notifications, GA4 ne sachant pas qui clique.
+- `pwa_install` ne remonte que sur Android : iOS n'expose pas `beforeinstallprompt`.
+- La mesure améliorée de GA4 compte les navigations entre routes comme des pages vues, et les clics Wikipédia aussi comme `click` sortant : ils sont donc comptés deux fois, sous deux noms.
+- Pour tester : GA4 envoie les événements par lots, quelques secondes après le clic, et le navigateur garde `gtm.js` en cache 15 minutes. Une version tout juste publiée peut donc ne pas apparaître tout de suite dans le temps réel.
+- GTM ajoute de lui-même une seconde balise Google `G-FMWW53NWHS` quand on crée des balises d'événement : en doublon de `GA4 - Balise Google`, elle empêche la version de se compiler. Il active aussi la collecte automatique des e-mails et téléphones saisis : désactivée volontairement.
+
 ## Déploiement
 
 Hébergé sur **Vercel**, branché sur ce repo GitHub : chaque push sur `main` redéploie automatiquement. Sur mobile, « Ajouter à l'écran d'accueil » installe la PWA.
 
 Variables d'environnement, à renseigner dans Vercel comme dans `.env` en local (copier `.env.example`, seul des deux à être versionné) :
 
-| Variable                               | Rôle                                                         |
-| -------------------------------------- | ------------------------------------------------------------ |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`         | clé publique Web Push, embarquée côté client                 |
-| `VAPID_PRIVATE_KEY`                    | clé privée Web Push, côté serveur uniquement                 |
-| `VAPID_SUBJECT`                        | contact VAPID (`https://le-gro-mon-bebe.vercel.app`)         |
-| `CRON_SECRET`                          | protège `/api/push/cron` ; Vercel l'envoie au cron tout seul |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | base Upstash Redis, posées par l'intégration Vercel          |
-| `OPENAI_API_KEY`                       | local uniquement, pour `scripts/generate-images.mjs`         |
+| Variable                               | Rôle                                                               |
+| -------------------------------------- | ------------------------------------------------------------------ |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`         | clé publique Web Push, embarquée côté client                       |
+| `VAPID_PRIVATE_KEY`                    | clé privée Web Push, côté serveur uniquement                       |
+| `VAPID_SUBJECT`                        | contact VAPID (`https://le-gro-mon-bebe.vercel.app`)               |
+| `CRON_SECRET`                          | protège `/api/push/cron` ; Vercel l'envoie au cron tout seul       |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | base Upstash Redis, posées par l'intégration Vercel                |
+| `RESEND_API_KEY`                       | envoi des retours, compte Resend direct (voir [Retours](#retours)) |
+| `OPENAI_API_KEY`                       | local uniquement, pour `scripts/generate-images.mjs`               |
 
 Les clés VAPID se génèrent avec `npx web-push generate-vapid-keys`. Les changer invalide tous les abonnements existants.
 

@@ -23,6 +23,7 @@
             "reopen": "Rouvrir",
             "reset": "Tout effacer et recommencer",
             "start": "C'est parti !",
+            "suggestAnotherIdea": "Proposer une autre idée",
             "suggestIdea": "Proposer une idée",
             "support": "Buy me a coffee"
         },
@@ -64,7 +65,13 @@
             "title": "Semaine {week} : Bébé a grandi ! 🎉",
             "titleNamed": "Semaine {week} : {name} a grandi ! 🎉"
         },
-        "linkCopied": "Lien copié !"
+        "linkCopied": "Lien copié !",
+        "feedbackSent": "Merci, ton idée est bien arrivée ! 💌",
+        "feedbackMail": {
+            "subject": "Nouvelle idée pour Lé gro mon bébé",
+            "replyTo": "Réponds directement à ce mail pour écrire à {email}.",
+            "noReply": "Pas d'adresse pour répondre."
+        }
     },
     "forms": {
         "fields": {
@@ -81,6 +88,14 @@
                 "labelOptional": "Petit nom de bébé (facultatif)",
                 "placeholder": "Haricot, Crevette, Bébé de Julie…",
                 "label": "Petit nom de bébé"
+            },
+            "feedbackMessage": {
+                "label": "Ton idée",
+                "placeholder": "Un fromage qui pue, un poisson improbable, une blague sur tonton…"
+            },
+            "feedbackEmail": {
+                "label": "Ton e-mail (facultatif)",
+                "hint": "Seulement si tu veux une réponse."
             }
         },
         "error": {
@@ -90,6 +105,13 @@
                 "invalid": "Cette date n'est pas valide 🤔",
                 "future": "Cette date est dans le futur, ça coince un peu 😅",
                 "implausible": "Ça fait plus de deux ans… tu es sûre de la date ? 🤨"
+            },
+            "feedback": {
+                "missing": "Écris ton idée avant de l'envoyer 😉",
+                "tooLong": "C'est un peu long : {max} caractères maximum 😅",
+                "invalidEmail": "Cette adresse e-mail n'a pas l'air valide 🤔",
+                "rateLimited": "Doucement ! Trop d'idées d'un coup, réessaie dans une heure 🐢",
+                "failed": "L'envoi a raté, réessaie dans un moment 😕"
             }
         }
     },
@@ -125,6 +147,10 @@
             }
         },
         "timeline": {
+            "meta": {
+                "title": "Timeline",
+                "description": "Toutes les semaines de la grossesse, de S4 à S41, avec la taille et le poids de bébé."
+            },
             "title": "Toute la grossesse",
             "subtitle": "{emoji} {label} : Le chemin parcouru",
             "empty": "Rien à montrer pour l'instant. Reviens quand bébé aura quelques semaines !",
@@ -132,6 +158,10 @@
             "current": "ici"
         },
         "settings": {
+            "meta": {
+                "title": "Réglages",
+                "description": "Les grossesses suivies, la catégorie, les notifications et un mot pour le créateur de l'appli."
+            },
             "title": "Réglages",
             "notifications": {
                 "title": "Notifications",
@@ -139,9 +169,7 @@
             },
             "feedback": {
                 "title": "Une idée de comparaison ?",
-                "body": "Poissons rares, fromages qui puent, animaux improbables… propose !",
-                "mailSubject": "Idée pour Lé gro mon bébé",
-                "mailBody": "Mon idée de comparaison :"
+                "body": "Poissons rares, fromages qui puent, animaux improbables… propose !"
             },
             "reset": {
                 "confirm": "Sûr ? Toutes les données locales seront effacées."
@@ -158,10 +186,18 @@
             }
         },
         "newPregnancy": {
+            "meta": {
+                "title": "Nouvelle grossesse",
+                "description": "Ajoute une grossesse avec la date des dernières règles et sa catégorie."
+            },
             "title": "Une nouvelle grossesse",
             "tagline": "Chaque grossesse garde sa date, sa catégorie et sa timeline."
         },
         "styleguide": {
+            "meta": {
+                "title": "Styleguide",
+                "description": "Les briques de base de l'appli, réunies sur une seule page."
+            },
             "title": "Styleguide",
             "intro": "Les briques de base de l'appli, réunies sur une seule page.",
             "colors": {

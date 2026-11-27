@@ -105,6 +105,13 @@ export default function StyleguidePage() {
             hint: t('forms.fields.lastPeriodDate.hint'),
         },
         {
+            id: 'styleguide-message',
+            multiline: true,
+            rows: 3,
+            label: t('forms.fields.feedbackMessage.label'),
+            placeholder: t('forms.fields.feedbackMessage.placeholder'),
+        },
+        {
             id: 'styleguide-date-error',
             type: 'date',
             label: t('forms.fields.lastPeriodDate.settingsLabel'),
